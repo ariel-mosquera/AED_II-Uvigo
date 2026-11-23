@@ -26,12 +26,15 @@ package es.uvigo.esei.aed2.activity8;
  * #L%
  */
 
+import es.uvigo.esei.aed2.graph.Vertex;
+import es.uvigo.esei.aed2.map.HashMap;
+import es.uvigo.esei.aed2.map.Map;
+import es.uvigo.esei.aed2.graph.Graph;
+import es.uvigo.esei.aed2.graph.Edge;
+
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
-import es.uvigo.esei.aed2.graph.Graph;
-import es.uvigo.esei.aed2.graph.Vertex;
-import es.uvigo.esei.aed2.map.Map;
 
 public class GreedyAlgorithm {
 
@@ -49,14 +52,95 @@ public class GreedyAlgorithm {
 
   // Exercise 3
   public static <T> Map<Vertex<T>, Integer> dijkstra(Graph<T, Integer> graph, Vertex<T> vertex) {
+    final Integer INFINIT = Integer.MAX_VALUE;
+    Set<Vertex<T>> toVisit = new HashSet<>();
+    Map<Vertex<T>, Integer> distances = new HashMap<>();
 
-    return null;
+    for (Vertex<T> current : graph.getVertices()) {
+      toVisit.add(current);
+      distances.add(current, INFINIT);
+    }
+
+    distances.add(vertex, 0);
+
+    while (!toVisit.isEmpty()) {
+      Vertex<T> vertexMin = minimum(distances, toVisit);
+      Integer minDist = distances.get(vertexMin);
+      toVisit.remove(vertexMin);
+
+      for (Edge<T, Integer> edge : graph.getEdges()) {
+        if (edge.getSource().equals(vertexMin) && toVisit.contains(edge.getTarget())) {
+          int distCurrEdge = edge.getLabel();
+
+          if ((distCurrEdge + minDist) < distances.get(edge.getTarget())) {
+            distances.add(edge.getTarget(), distCurrEdge + minDist);
+          }
+        }
+      }
+    }
+
+    return distances;
+  }
+
+  private static <T> Vertex<T> minimum(Map<Vertex<T>, Integer> distances, Set<Vertex<T>> toVisit) {
+    Integer minDist = Integer.MAX_VALUE;
+    Vertex<T> minimum = null;
+
+    for (Vertex<T> curr : toVisit) {
+      Integer currDist = distances.get(curr);
+      if (currDist < minDist) {
+        minDist = currDist;
+        minimum = curr;
+      }
+    }
+
+    return minimum;
   }
 
   // Exercise 4
   public static <T> Map<Vertex<T>, String> colourMap(Graph<T, Integer> graph, String[] colours) {
+    Set<Vertex<T>> candidates = graph.getVertices();
+    Map<Vertex<T>, String> solution = new HashMap<>();
 
-    return null;
+    for (Vertex<T> vertex : candidates) {
+      solution.add(vertex, chooseColour(graph, solution, colours, vertex));
+    }
+
+    return solution;
+  }
+
+  private static <T> String chooseColour(Graph<T, Integer> graph, Map<Vertex<T>, String> solution, String[] colours,
+      Vertex<T> vertex) {
+    /*
+     * String colourChoosen = ""; boolean validColor = false; int pos = 0;
+     * 
+     * while (pos < colours.length && !validColor) { validColor = true;
+     * colourChoosen = colours[pos++];
+     * 
+     * for (Vertex<T> adj : graph.getAdjacentsVertex(vertex)) { if
+     * (solution.get(adj) != null && solution.get(adj).equals(colourChoosen)) {
+     * validColor = false; break; } } }
+     * 
+     * return colourChoosen;
+     */
+
+    Set<String> adjColours = new HashSet<>();
+
+    for (Vertex<T> adj : graph.getAdjacentsVertex(vertex)) {
+      String adjColour = solution.get(adj);
+
+      if (adjColour != null) {
+        adjColours.add(adjColour);
+      }
+    }
+
+    for (String colour : colours) {
+      if (!adjColours.contains(colour)) {
+        return colour;
+      }
+    }
+
+    return "";
   }
 
   // Exercise 5
@@ -72,9 +156,8 @@ public class GreedyAlgorithm {
   }
 
   // Exercise 7
-  public static Map<String, Integer> fillRucksack(
-    int maxVolume, Map<String, Integer> amounts, Map<String, Integer> volumes
-  ) {
+  public static Map<String, Integer> fillRucksack(int maxVolume, Map<String, Integer> amounts,
+      Map<String, Integer> volumes) {
 
     return null;
   }
