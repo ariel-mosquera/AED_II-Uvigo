@@ -26,15 +26,16 @@ package es.uvigo.esei.aed2.activity8;
  * #L%
  */
 
-import es.uvigo.esei.aed2.graph.Vertex;
-import es.uvigo.esei.aed2.map.HashMap;
 import es.uvigo.esei.aed2.map.Map;
+import es.uvigo.esei.aed2.map.HashMap;
 import es.uvigo.esei.aed2.graph.Graph;
+import es.uvigo.esei.aed2.graph.Vertex;
 import es.uvigo.esei.aed2.graph.Edge;
 
-import java.util.HashSet;
 import java.util.List;
+import java.util.ArrayList;
 import java.util.Set;
+import java.util.HashSet;
 
 public class GreedyAlgorithm {
 
@@ -156,10 +157,50 @@ public class GreedyAlgorithm {
   }
 
   // Exercise 7
-  public static Map<String, Integer> fillRucksack(int maxVolume, Map<String, Integer> amounts,
-      Map<String, Integer> volumes) {
+  public static Map<String, Integer> fillRucksack(int maxVolume, Map<String, Integer> amounts, Map<String, Integer> volumes) {
+    Map<String, Integer> bag = new HashMap<>();
+    boolean keepFilling = true;
+    int occupiedVol = 0;
 
-    return null;
+    while (occupiedVol < maxVolume && keepFilling) {
+      int remainingSpace = maxVolume - occupiedVol;
+      String itemToAdd = getLargestVolumeItem(amounts, volumes, remainingSpace);
+
+      if (itemToAdd == null) {
+        keepFilling = false;
+      } else {
+        int itemVol = volumes.get(itemToAdd);
+        int amountToAdd = remainingSpace / itemVol;
+        int totalAmount = amounts.get(itemToAdd);
+
+        if (amountToAdd > totalAmount) {
+          amountToAdd = totalAmount;
+        }
+
+        bag.add(itemToAdd, amountToAdd);
+        amounts.add(itemToAdd, totalAmount - amountToAdd);
+        occupiedVol += amountToAdd * itemVol;
+      }
+    }
+
+    return bag;
+  }
+
+  private static String getLargestVolumeItem(Map<String, Integer> amounts, Map<String, Integer> volumes, int remainingSpace) {
+    String largest = null;
+    int largestVol = 0;
+
+    for (String currItem : amounts.getKeys()) {
+      Integer currVol = volumes.get(currItem);
+      Integer currAmount = amounts.get(currItem);
+
+      if (currAmount > 0 && currVol > largestVol && currVol <= remainingSpace) {
+        largest = currItem;
+        largestVol = currVol;
+      }
+    }
+
+    return largest;
   }
 
   // Exercise 8
@@ -170,8 +211,39 @@ public class GreedyAlgorithm {
 
   // Exercise 9
   public static Set<String> plannerActivities(List<Activity> listActivities) {
+    Set<String> plan = new HashSet<>();
+    int currentHour = 0;
 
-    return null;
+    while (!listActivities.isEmpty()) {
+      Activity selected = getBestActivity(listActivities, currentHour);
+      listActivities.remove(selected);
+      plan.add(selected.getNomActivity());
+
+      List<Activity> discarded = new ArrayList<>();
+
+      for (Activity activity : listActivities) {
+        if (activity.getStart() < selected.getEnd()) {
+          discarded.add(activity);
+        }
+      }
+
+      listActivities.removeAll(discarded);
+    }
+
+    return plan;
   }
 
+  private static Activity getBestActivity(List<Activity> listActivities, int currentHour) {
+    Activity selected = null;
+    int finishEarlier = 25;
+
+    for (Activity activity : listActivities) {
+      if (activity.getEnd() < finishEarlier) {
+        finishEarlier = activity.getEnd();
+        selected = activity;
+      }
+    }
+
+    return selected;
+  }
 }
