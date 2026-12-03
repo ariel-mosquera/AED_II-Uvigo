@@ -31,6 +31,7 @@ import es.uvigo.esei.aed2.map.HashMap;
 import es.uvigo.esei.aed2.graph.Graph;
 import es.uvigo.esei.aed2.graph.Vertex;
 import es.uvigo.esei.aed2.graph.Edge;
+import es.uvigo.esei.aed2.graph.AdjacencyList;
 
 import java.util.List;
 import java.util.ArrayList;
@@ -39,10 +40,49 @@ import java.util.HashSet;
 
 public class GreedyAlgorithm {
 
-  // Exercise 1
+  // Exercise 1 TODO: INCOMPLETO
   public static <T> Graph<T, Integer> traveller(Graph<T, Integer> graph, Vertex<T> vertex) {
+    Graph<T, Integer> solutionPath = new AdjacencyList<>();
+    Set<Edge<T, Integer>> highways = graph.getEdges();
+    Set<Vertex<T>> toVisit = graph.getVertices();
+    Vertex<T> currentCity = vertex;
+    boolean existsValidPath = true;
+    
+    solutionPath.addVertex(currentCity);
+    toVisit.remove(currentCity);
 
-    return null;
+    while (!toVisit.isEmpty() && existsValidPath) {
+      Edge<T, Integer> shortestHighway = getShortestHighway(graph.getAdjacentsVertex(currentCity), toVisit, currentCity, highways);
+      
+      if (shortestHighway == null) {
+        existsValidPath = false;
+      } else {
+        Vertex<T> nearestCity = shortestHighway.getTarget();
+        
+        solutionPath.addVertex(nearestCity);
+        solutionPath.addEdge(currentCity, nearestCity, shortestHighway.getLabel());
+        
+        currentCity = nearestCity;
+        highways.remove(shortestHighway);
+        toVisit.remove(currentCity);
+      }
+    }
+
+    return toVisit.isEmpty()? solutionPath : null;
+  }
+
+  private static <T> Edge<T, Integer> getShortestHighway(Set<Vertex<T>> neighbouringCities, Set<Vertex<T>> toVisit, Vertex<T> startCity, Set<Edge<T, Integer>> highways) {
+    Edge<T, Integer> shortest = null;
+
+    for (Edge<T,Integer> current : highways) {
+      if (toVisit.contains(current.getTarget()) && neighbouringCities.contains(current.getTarget())) {
+        if (shortest == null || current.getLabel() < shortest.getLabel()) {
+          shortest = current;
+        }
+      }
+    }
+
+    return shortest;
   }
 
   // Exercise 2
