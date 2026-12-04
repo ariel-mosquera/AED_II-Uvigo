@@ -40,250 +40,253 @@ import java.util.HashSet;
 
 public class GreedyAlgorithm {
 
-  // Exercise 1 TODO: INCOMPLETO
-  public static <T> Graph<T, Integer> traveller(Graph<T, Integer> graph, Vertex<T> vertex) {
-    Graph<T, Integer> solutionPath = new AdjacencyList<>();
-    Set<Edge<T, Integer>> highways = graph.getEdges();
-    Set<Vertex<T>> toVisit = graph.getVertices();
-    Vertex<T> currentCity = vertex;
-    boolean existsValidPath = true;
-    
-    solutionPath.addVertex(currentCity);
-    toVisit.remove(currentCity);
+    // Exercise 1
+    public static <T> Graph<T, Integer> traveller(Graph<T, Integer> graph, Vertex<T> vertex) {
+        Graph<T, Integer> solutionPath = new AdjacencyList<>();
+        Set<Edge<T, Integer>> highways = graph.getEdges();
+        Set<Vertex<T>> toVisit = graph.getVertices();
+        Vertex<T> currentCity = vertex;
+        boolean existsValidPath = true;
 
-    while (!toVisit.isEmpty() && existsValidPath) {
-      Edge<T, Integer> shortestHighway = getShortestHighway(graph.getAdjacentsVertex(currentCity), toVisit, currentCity, highways);
-      
-      if (shortestHighway == null) {
-        existsValidPath = false;
-      } else {
-        Vertex<T> nearestCity = shortestHighway.getTarget();
-        
-        solutionPath.addVertex(nearestCity);
-        solutionPath.addEdge(currentCity, nearestCity, shortestHighway.getLabel());
-        
-        currentCity = nearestCity;
-        highways.remove(shortestHighway);
+        solutionPath.addVertex(currentCity);
         toVisit.remove(currentCity);
-      }
-    }
 
-    return toVisit.isEmpty()? solutionPath : null;
-  }
+        while (!toVisit.isEmpty() && existsValidPath) {
+            Edge<T, Integer> shortestHighway = getShortestHighway(toVisit, currentCity, highways);
 
-  private static <T> Edge<T, Integer> getShortestHighway(Set<Vertex<T>> neighbouringCities, Set<Vertex<T>> toVisit, Vertex<T> startCity, Set<Edge<T, Integer>> highways) {
-    Edge<T, Integer> shortest = null;
+            if (shortestHighway == null) {
+                existsValidPath = false;
+            } else {
+                Vertex<T> nearestCity = shortestHighway.getTarget();
 
-    for (Edge<T,Integer> current : highways) {
-      if (toVisit.contains(current.getTarget()) && neighbouringCities.contains(current.getTarget())) {
-        if (shortest == null || current.getLabel() < shortest.getLabel()) {
-          shortest = current;
-        }
-      }
-    }
+                solutionPath.addVertex(nearestCity);
+                solutionPath.addEdge(currentCity, nearestCity, shortestHighway.getLabel());
 
-    return shortest;
-  }
-
-  // Exercise 2
-  public static <T> Graph<T, Integer> prim(Graph<T, Integer> graph, Vertex<T> vertex) {
-
-    return null;
-  }
-
-  // Exercise 3
-  public static <T> Map<Vertex<T>, Integer> dijkstra(Graph<T, Integer> graph, Vertex<T> vertex) {
-    final Integer INFINIT = Integer.MAX_VALUE;
-    Set<Vertex<T>> toVisit = new HashSet<>();
-    Map<Vertex<T>, Integer> distances = new HashMap<>();
-
-    for (Vertex<T> current : graph.getVertices()) {
-      toVisit.add(current);
-      distances.add(current, INFINIT);
-    }
-
-    distances.add(vertex, 0);
-
-    while (!toVisit.isEmpty()) {
-      Vertex<T> vertexMin = minimum(distances, toVisit);
-      Integer minDist = distances.get(vertexMin);
-      toVisit.remove(vertexMin);
-
-      for (Edge<T, Integer> edge : graph.getEdges()) {
-        if (edge.getSource().equals(vertexMin) && toVisit.contains(edge.getTarget())) {
-          int distCurrEdge = edge.getLabel();
-
-          if ((distCurrEdge + minDist) < distances.get(edge.getTarget())) {
-            distances.add(edge.getTarget(), distCurrEdge + minDist);
-          }
-        }
-      }
-    }
-
-    return distances;
-  }
-
-  private static <T> Vertex<T> minimum(Map<Vertex<T>, Integer> distances, Set<Vertex<T>> toVisit) {
-    Integer minDist = Integer.MAX_VALUE;
-    Vertex<T> minimum = null;
-
-    for (Vertex<T> curr : toVisit) {
-      Integer currDist = distances.get(curr);
-      if (currDist < minDist) {
-        minDist = currDist;
-        minimum = curr;
-      }
-    }
-
-    return minimum;
-  }
-
-  // Exercise 4
-  public static <T> Map<Vertex<T>, String> colourMap(Graph<T, Integer> graph, String[] colours) {
-    Set<Vertex<T>> candidates = graph.getVertices();
-    Map<Vertex<T>, String> solution = new HashMap<>();
-
-    for (Vertex<T> vertex : candidates) {
-      solution.add(vertex, chooseColour(graph, solution, colours, vertex));
-    }
-
-    return solution;
-  }
-
-  private static <T> String chooseColour(Graph<T, Integer> graph, Map<Vertex<T>, String> solution, String[] colours,
-      Vertex<T> vertex) {
-    /*
-     * String colourChoosen = ""; boolean validColor = false; int pos = 0;
-     * 
-     * while (pos < colours.length && !validColor) { validColor = true;
-     * colourChoosen = colours[pos++];
-     * 
-     * for (Vertex<T> adj : graph.getAdjacentsVertex(vertex)) { if
-     * (solution.get(adj) != null && solution.get(adj).equals(colourChoosen)) {
-     * validColor = false; break; } } }
-     * 
-     * return colourChoosen;
-     */
-
-    Set<String> adjColours = new HashSet<>();
-
-    for (Vertex<T> adj : graph.getAdjacentsVertex(vertex)) {
-      String adjColour = solution.get(adj);
-
-      if (adjColour != null) {
-        adjColours.add(adjColour);
-      }
-    }
-
-    for (String colour : colours) {
-      if (!adjColours.contains(colour)) {
-        return colour;
-      }
-    }
-
-    return "";
-  }
-
-  // Exercise 5
-  public static Map<Integer, Integer> giveChange(int amountReturned, Map<Integer, Integer> changeAvailable) {
-
-    return null;
-  }
-
-  // Exercise 6
-  public static Set<String> burnCD(int maximumCapacity, Map<String, Integer> espacePrograms) {
-
-    return null;
-  }
-
-  // Exercise 7
-  public static Map<String, Integer> fillRucksack(int maxVolume, Map<String, Integer> amounts, Map<String, Integer> volumes) {
-    Map<String, Integer> bag = new HashMap<>();
-    boolean keepFilling = true;
-    int occupiedVol = 0;
-
-    while (occupiedVol < maxVolume && keepFilling) {
-      int remainingSpace = maxVolume - occupiedVol;
-      String itemToAdd = getLargestVolumeItem(amounts, volumes, remainingSpace);
-
-      if (itemToAdd == null) {
-        keepFilling = false;
-      } else {
-        int itemVol = volumes.get(itemToAdd);
-        int amountToAdd = remainingSpace / itemVol;
-        int totalAmount = amounts.get(itemToAdd);
-
-        if (amountToAdd > totalAmount) {
-          amountToAdd = totalAmount;
+                currentCity = nearestCity;
+                highways.remove(shortestHighway);
+                toVisit.remove(currentCity);
+            }
         }
 
-        bag.add(itemToAdd, amountToAdd);
-        amounts.add(itemToAdd, totalAmount - amountToAdd);
-        occupiedVol += amountToAdd * itemVol;
-      }
+        return toVisit.isEmpty() ? solutionPath : null;
     }
 
-    return bag;
-  }
+    private static <T> Edge<T, Integer> getShortestHighway(Set<Vertex<T>> toVisit, Vertex<T> startCity,
+            Set<Edge<T, Integer>> highways) {
+        Edge<T, Integer> shortest = null;
 
-  private static String getLargestVolumeItem(Map<String, Integer> amounts, Map<String, Integer> volumes, int remainingSpace) {
-    String largest = null;
-    int largestVol = 0;
-
-    for (String currItem : amounts.getKeys()) {
-      Integer currVol = volumes.get(currItem);
-      Integer currAmount = amounts.get(currItem);
-
-      if (currAmount > 0 && currVol > largestVol && currVol <= remainingSpace) {
-        largest = currItem;
-        largestVol = currVol;
-      }
-    }
-
-    return largest;
-  }
-
-  // Exercise 8
-  public static Map<Vertex<String>, String> examSchedule(Graph<String, Integer> graph, String[] daysWeek) {
-
-    return null;
-  }
-
-  // Exercise 9
-  public static Set<String> plannerActivities(List<Activity> listActivities) {
-    Set<String> plan = new HashSet<>();
-    int currentHour = 0;
-
-    while (!listActivities.isEmpty()) {
-      Activity selected = getBestActivity(listActivities, currentHour);
-      listActivities.remove(selected);
-      plan.add(selected.getNomActivity());
-
-      List<Activity> discarded = new ArrayList<>();
-
-      for (Activity activity : listActivities) {
-        if (activity.getStart() < selected.getEnd()) {
-          discarded.add(activity);
+        for (Edge<T, Integer> current : highways) {
+            if (current.getSource().equals(startCity) && toVisit.contains(current.getTarget())) {
+                if (shortest == null || current.getLabel() < shortest.getLabel()) {
+                    shortest = current;
+                }
+            }
         }
-      }
 
-      listActivities.removeAll(discarded);
+        return shortest;
     }
 
-    return plan;
-  }
+    // Exercise 2
+    public static <T> Graph<T, Integer> prim(Graph<T, Integer> graph, Vertex<T> vertex) {
 
-  private static Activity getBestActivity(List<Activity> listActivities, int currentHour) {
-    Activity selected = null;
-    int finishEarlier = 25;
-
-    for (Activity activity : listActivities) {
-      if (activity.getEnd() < finishEarlier) {
-        finishEarlier = activity.getEnd();
-        selected = activity;
-      }
+        return null;
     }
 
-    return selected;
-  }
+    // Exercise 3
+    public static <T> Map<Vertex<T>, Integer> dijkstra(Graph<T, Integer> graph, Vertex<T> vertex) {
+        final Integer INFINIT = Integer.MAX_VALUE;
+        Set<Vertex<T>> toVisit = new HashSet<>();
+        Map<Vertex<T>, Integer> distances = new HashMap<>();
+
+        for (Vertex<T> current : graph.getVertices()) {
+            toVisit.add(current);
+            distances.add(current, INFINIT);
+        }
+
+        distances.add(vertex, 0);
+
+        while (!toVisit.isEmpty()) {
+            Vertex<T> vertexMin = minimum(distances, toVisit);
+            Integer minDist = distances.get(vertexMin);
+            toVisit.remove(vertexMin);
+
+            for (Edge<T, Integer> edge : graph.getEdges()) {
+                if (edge.getSource().equals(vertexMin) && toVisit.contains(edge.getTarget())) {
+                    int distCurrEdge = edge.getLabel();
+
+                    if ((distCurrEdge + minDist) < distances.get(edge.getTarget())) {
+                        distances.add(edge.getTarget(), distCurrEdge + minDist);
+                    }
+                }
+            }
+        }
+
+        return distances;
+    }
+
+    private static <T> Vertex<T> minimum(Map<Vertex<T>, Integer> distances, Set<Vertex<T>> toVisit) {
+        Integer minDist = Integer.MAX_VALUE;
+        Vertex<T> minimum = null;
+
+        for (Vertex<T> curr : toVisit) {
+            Integer currDist = distances.get(curr);
+            if (currDist < minDist) {
+                minDist = currDist;
+                minimum = curr;
+            }
+        }
+
+        return minimum;
+    }
+
+    // Exercise 4
+    public static <T> Map<Vertex<T>, String> colourMap(Graph<T, Integer> graph, String[] colours) {
+        Set<Vertex<T>> candidates = graph.getVertices();
+        Map<Vertex<T>, String> solution = new HashMap<>();
+
+        for (Vertex<T> vertex : candidates) {
+            solution.add(vertex, chooseColour(graph, solution, colours, vertex));
+        }
+
+        return solution;
+    }
+
+    private static <T> String chooseColour(Graph<T, Integer> graph, Map<Vertex<T>, String> solution, String[] colours,
+            Vertex<T> vertex) {
+        /*
+         * String colourChoosen = ""; boolean validColor = false; int pos = 0;
+         * 
+         * while (pos < colours.length && !validColor) { validColor = true;
+         * colourChoosen = colours[pos++];
+         * 
+         * for (Vertex<T> adj : graph.getAdjacentsVertex(vertex)) { if
+         * (solution.get(adj) != null && solution.get(adj).equals(colourChoosen)) {
+         * validColor = false; break; } } }
+         * 
+         * return colourChoosen;
+         */
+
+        Set<String> adjColours = new HashSet<>();
+
+        for (Vertex<T> adj : graph.getAdjacentsVertex(vertex)) {
+            String adjColour = solution.get(adj);
+
+            if (adjColour != null) {
+                adjColours.add(adjColour);
+            }
+        }
+
+        for (String colour : colours) {
+            if (!adjColours.contains(colour)) {
+                return colour;
+            }
+        }
+
+        return "";
+    }
+
+    // Exercise 5
+    public static Map<Integer, Integer> giveChange(int amountReturned, Map<Integer, Integer> changeAvailable) {
+
+        return null;
+    }
+
+    // Exercise 6
+    public static Set<String> burnCD(int maximumCapacity, Map<String, Integer> espacePrograms) {
+
+        return null;
+    }
+
+    // Exercise 7
+    public static Map<String, Integer> fillRucksack(int maxVolume, Map<String, Integer> amounts,
+            Map<String, Integer> volumes) {
+        Map<String, Integer> bag = new HashMap<>();
+        boolean keepFilling = true;
+        int occupiedVol = 0;
+
+        while (occupiedVol < maxVolume && keepFilling) {
+            int remainingSpace = maxVolume - occupiedVol;
+            String itemToAdd = getLargestVolumeItem(amounts, volumes, remainingSpace);
+
+            if (itemToAdd == null) {
+                keepFilling = false;
+            } else {
+                int itemVol = volumes.get(itemToAdd);
+                int amountToAdd = remainingSpace / itemVol;
+                int totalAmount = amounts.get(itemToAdd);
+
+                if (amountToAdd > totalAmount) {
+                    amountToAdd = totalAmount;
+                }
+
+                bag.add(itemToAdd, amountToAdd);
+                amounts.add(itemToAdd, totalAmount - amountToAdd);
+                occupiedVol += amountToAdd * itemVol;
+            }
+        }
+
+        return bag;
+    }
+
+    private static String getLargestVolumeItem(Map<String, Integer> amounts, Map<String, Integer> volumes,
+            int remainingSpace) {
+        String largest = null;
+        int largestVol = 0;
+
+        for (String currItem : amounts.getKeys()) {
+            Integer currVol = volumes.get(currItem);
+            Integer currAmount = amounts.get(currItem);
+
+            if (currAmount > 0 && currVol > largestVol && currVol <= remainingSpace) {
+                largest = currItem;
+                largestVol = currVol;
+            }
+        }
+
+        return largest;
+    }
+
+    // Exercise 8
+    public static Map<Vertex<String>, String> examSchedule(Graph<String, Integer> graph, String[] daysWeek) {
+
+        return null;
+    }
+
+    // Exercise 9
+    public static Set<String> plannerActivities(List<Activity> listActivities) {
+        Set<String> plan = new HashSet<>();
+        int currentHour = 0;
+
+        while (!listActivities.isEmpty()) {
+            Activity selected = getBestActivity(listActivities, currentHour);
+            listActivities.remove(selected);
+            plan.add(selected.getNomActivity());
+
+            List<Activity> discarded = new ArrayList<>();
+
+            for (Activity activity : listActivities) {
+                if (activity.getStart() < selected.getEnd()) {
+                    discarded.add(activity);
+                }
+            }
+
+            listActivities.removeAll(discarded);
+        }
+
+        return plan;
+    }
+
+    private static Activity getBestActivity(List<Activity> listActivities, int currentHour) {
+        Activity selected = null;
+        int finishEarlier = 25;
+
+        for (Activity activity : listActivities) {
+            if (activity.getEnd() < finishEarlier) {
+                finishEarlier = activity.getEnd();
+                selected = activity;
+            }
+        }
+
+        return selected;
+    }
 }
