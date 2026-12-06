@@ -88,8 +88,44 @@ public class GreedyAlgorithm {
 
     // Exercise 2
     public static <T> Graph<T, Integer> prim(Graph<T, Integer> graph, Vertex<T> vertex) {
+        Graph<T, Integer> solutionGraph = new AdjacencyList<>();
+        Set<Edge<T, Integer>> edgesSet = graph.getEdges();
+        Set<Vertex<T>> toVisit = graph.getVertices();
+        boolean existsValidPath = true;
 
-        return null;
+        toVisit.remove(vertex);
+
+        while (!toVisit.isEmpty() && existsValidPath) {
+            Edge<T, Integer> smallestEdge = getSmallestEdge(edgesSet, toVisit);
+
+            if (smallestEdge == null) {
+                existsValidPath = false;
+            } else {
+                Vertex<T> source = smallestEdge.getSource();
+                toVisit.remove(smallestEdge.getTarget());
+                edgesSet.remove(smallestEdge);
+
+                solutionGraph.addVertex(source);
+                solutionGraph.addVertex(smallestEdge.getTarget());
+                solutionGraph.addEdge(source, smallestEdge.getTarget(), smallestEdge.getLabel());
+            }
+        }
+
+        return toVisit.isEmpty() ? solutionGraph : null;
+    }
+
+    private static <T> Edge<T, Integer> getSmallestEdge(Set<Edge<T, Integer>> edgesSet, Set<Vertex<T>> toVisit) {
+        Edge<T, Integer> smallestEdge = null;
+
+        for (Edge<T, Integer> edge : edgesSet) {
+            if (!toVisit.contains(edge.getSource()) && toVisit.contains(edge.getTarget())) {
+                if (smallestEdge == null || edge.getLabel() < smallestEdge.getLabel()) {
+                    smallestEdge = edge;
+                }
+            }
+        }
+
+        return smallestEdge;
     }
 
     // Exercise 3
